@@ -1,18 +1,19 @@
 export const API_HOST = 'https://api.botcomm.app'; // resource API
 
 /**
- * Performs an authenticated JSON request against the API.
+ * Performs an authenticated request against the API.
  *
  * @param {string} accessToken
  * @param {string} method
  * @param {string} path
  * @param {unknown} [body]
+ * @param {boolean} [binary]
  * @returns {Promise<any>}
  */
-export async function request(accessToken, method, path, body) {
+export async function request(accessToken, method, path, body, binary = false) {
   /** @type {Record<string, string>} */
   const headers = {
-    Accept: 'application/json',
+    Accept: binary ? '*/*' : 'application/json',
     Authorization: `Bearer ${accessToken}`,
   };
   /** @type {RequestInit} */
@@ -33,6 +34,7 @@ export async function request(accessToken, method, path, body) {
     throw new Error(`${method} ${path}: ${res.status} - ${text}`);
   }
 
+  if (binary) return new Uint8Array(await res.arrayBuffer());
   const text = await res.text();
   return text ? JSON.parse(text) : undefined;
 }

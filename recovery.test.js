@@ -100,6 +100,27 @@ test('HTTP requests preserve authentication, retry payloads, empty responses and
   assert.equal(calls.length, 4);
 });
 
+test('photo-only message events support authenticated binary downloads', async (t) => {
+  const bot = new Bot({ clientId: 'id', clientSecret: 'secret' });
+  bot._accessToken = 'token';
+  bot._confirmRead = async () => {};
+  const data = Uint8Array.of(255, 0, 128);
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(url, 'https://api.botcomm.app/attachments/a%2Fb');
+    assert.equal(init.method, 'GET');
+    assert.equal(init.headers.Authorization, 'Bearer token');
+    assert.equal(init.headers.Accept, '*/*');
+    return new Response(data, { headers: { 'Content-Type': 'image/png' } });
+  });
+  let message;
+  bot.once('message', value => { message = value; });
+  const photo = { id: 'a/b', kind: 'image', mime: 'image/png', size: 3, thumbnailUrl: '/thumb' };
+  bot._dispatch(JSON.stringify({ type: 'message', data: { id: 'm', sessionID: 's', content: '', attachments: [photo] } }));
+  assert.equal(message.content, '');
+  assert.deepEqual(message.attachments, [photo]);
+  assert.deepEqual(await bot.downloadAttachment(message.attachments[0].id), data);
+});
+
 test('SSE parsing handles split UTF-8, multiline events and reconnect cleanup', async () => {
   const bot = new Bot({ clientId: 'id', clientSecret: 'secret' });
   const frames = [];

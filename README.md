@@ -32,7 +32,8 @@ bot.inputMode = 'messages';
 
 bot.on('message', async (msg) => {
   try {
-    await bot.send(msg.sessionID, msg.content);
+    const content = !msg.content && msg.attachments?.length ? 'Photo received.' : msg.content;
+    await bot.send(msg.sessionID, content);
   } catch (err) {
     console.error(err);
   }
@@ -61,6 +62,7 @@ The [full echo example](https://github.com/botcomm/js-client/blob/HEAD/examples/
 - `await bot.typing(sessionId)` — show a typing indicator for ~5s; repeat every 3-4s while working.
 - `await bot.edit(sessionId, messageId, { content?, subject?, keyboard? })` — edit a message the bot sent (e.g. to stream a long reply or update a status); resolves to the updated `Message`. Rejects with 409 once the keyboard was answered.
 - `await bot.delete(sessionId, messageId)` — delete a message the bot sent.
+- `await bot.downloadAttachment(attachment.id)` — download an entry from `message.attachments` as a `Uint8Array`. A photo message can have empty `content`.
 - `await bot.registerCommands([{ name, value, description }])` — publish commands; incoming messages matching a command `value` emit `'command'` instead of `'message'`.
 - `await bot.registerSettings([{ key, label, type, options?, default? }])` — publish the per-session settings schema, see [Settings](#settings).
 - `await bot.setSettings(sessionId, { key: value })` — change a session's settings on the user's behalf.

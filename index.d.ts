@@ -108,6 +108,19 @@ export interface LinkPreview {
   image?: { id: string; width: number; height: number };
 }
 
+export interface Attachment {
+  id: string;
+  kind: 'image' | 'file';
+  mime: string;
+  size: number;
+  name?: string;
+  width?: number;
+  height?: number;
+  thumb?: boolean;
+  url?: string;
+  thumbnailUrl?: string;
+}
+
 /** A single chat message, as returned by the API. */
 export interface MessageStream {
   status: 'active' | 'completed' | 'failed';
@@ -122,6 +135,7 @@ export interface StreamInput {
 }
 
 export interface Message {
+  attachments?: Attachment[];
   stream?: MessageStream;
   reactions?: Record<string, string>;
   reactionRevision?: number;
@@ -357,6 +371,7 @@ export class Bot extends EventEmitter<BotEvents> {
   sendMessage(sessionId: string, message: MessageInput): Promise<Message>;
   updateMessage(sessionId: string, messageId: string, change: MessageUpdate): Promise<Message>;
   getMessage(sessionId: string, messageId: string): Promise<Message>;
+  downloadAttachment(id: string): Promise<Uint8Array>;
   sendCard(sessionId: string, card: AgentCard): Promise<CardMessage>;
   updateCard(sessionId: string, messageId: string, change: CardUpdate): Promise<CardMessage>;
   getCardMessage(sessionId: string, messageId: string): Promise<CardMessage>;

@@ -37,7 +37,8 @@ bot.on('settings', ({ sessionID, settings }) => {
 bot.on('message', async (msg) => {
   try {
     await bot.typing(msg.sessionID);
-    const reply = await bot.send(msg.sessionID, msg.content);
+    const content = !msg.content && msg.attachments?.length ? 'Photo received.' : msg.content;
+    const reply = await bot.send(msg.sessionID, content);
     console.log(`[INFO] replied with ${reply.id}`);
   } catch (err) {
     console.error(`[ERROR] failed to reply: ${err.message}`);

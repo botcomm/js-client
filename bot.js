@@ -145,6 +145,10 @@ export class Bot extends EventEmitter {
     return this._request('GET', `/session/${encodeURIComponent(sessionId)}/message/${encodeURIComponent(messageId)}`);
   }
 
+  async downloadAttachment(id) {
+    return this._request('GET', `/attachments/${encodeURIComponent(id)}`, undefined, true);
+  }
+
   async sendCard(sessionId, card) {
     return this.sendMessage(sessionId, { card });
   }
@@ -524,8 +528,8 @@ export class Bot extends EventEmitter {
     });
   }
 
-  async _request(method, path, body) {
-    return request(this._accessToken, method, path, body);
+  async _request(method, path, body, binary = false) {
+    return request(this._accessToken, method, path, body, binary);
   }
 
   /** @param {Error} err */
